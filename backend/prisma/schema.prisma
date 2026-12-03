@@ -1,0 +1,223 @@
+// BISConnect – Prisma Schema (SQLite database)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  products    Product[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("categories")
+}
+
+model Product {
+  id                  String               @id @default(cuid())
+  name                String
+  slug                String               @unique
+  description         String
+  categoryId          String
+  category            Category             @relation(fields: [categoryId], references: [id])
+  hsCode              String?
+  // VerificationStatus: VERIFIED | UNVERIFIED | DEMO
+  verificationStatus  String               @default("UNVERIFIED")
+  dataSourceId        String?
+  dataSource          DataSource?          @relation(fields: [dataSourceId], references: [id])
+  standards           ProductStandard[]
+  certifications      Certification[]
+  testingRequirements TestingRequirement[]
+  documents           ProductDocument[]
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  @@index([categoryId])
+  @@index([name])
+  @@map("products")
+}
+
+model Standard {
+  id                 String            @id @default(cuid())
+  isNumber           String            @unique
+  title              String
+  scope              String
+  description        String
+  // StandardStatus: ACTIVE | WITHDRAWN | UNDER_REVISION
+  status             String            @default("ACTIVE")
+  publishedYear      Int?
+  lastReviewedYear   Int?
+  // VerificationStatus: VERIFIED | UNVERIFIED | DEMO
+  verificationStatus String            @default("UNVERIFIED")
+  sourceUrl          String?
+  dataSourceId       String?
+  dataSource         DataSource?       @relation(fields: [dataSourceId], references: [id])
+  products           ProductStandard[]
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  @@index([isNumber])
+  @@map("standards")
+}
+
+model ProductStandard {
+  id         String   @id @default(cuid())
+  productId  String
+  standardId String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  standard   Standard @relation(fields: [standardId], references: [id], onDelete: Cascade)
+  isPrimary  Boolean  @default(false)
+  notes      String?
+  createdAt  DateTime @default(now())
+
+  @@unique([productId, standardId])
+  @@map("product_standards")
+}
+
+model TestingRequirement {
+  id                 String       @id @default(cuid())
+  productId          String
+  product            Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  testName           String
+  testDescription    String
+  testMethod         String?
+  standardReference  String?
+  isMandatory        Boolean      @default(false)
+  // VerificationStatus: VERIFIED | UNVERIFIED | DEMO
+  verificationStatus String       @default("UNVERIFIED")
+  notes              String?
+  laboratories       LabTesting[]
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  @@index([productId])
+  @@map("testing_requirements")
+}
+
+model Certification {
+  id                 String    @id @default(cuid())
+  productId          String
+  product            Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  // CertificationScheme: ISI_MARK | CRS | FMCS | ECO_MARK | HALLMARK | OTHER
+  scheme             String
+  // CertApplicability: MANDATORY | VOLUNTARY | NOT_APPLICABLE | UNVERIFIED
+  applicability      String    @default("UNVERIFIED")
+  applicationProcess String?
+  inspectionDetails  String?
+  officialUrl        String?
+  // VerificationStatus: VERIFIED | UNVERIFIED | DEMO
+  verificationStatus String    @default("UNVERIFIED")
+  notes              String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([productId])
+  @@map("certifications")
+}
+
+model Document {
+  id          String            @id @default(cuid())
+  name        String
+  description String
+  // DocumentCategory: IDENTITY | BUSINESS | TECHNICAL | TESTING | FACILITY | OTHER
+  category    String
+  isRequired  Boolean           @default(true)
+  notes       String?
+  products    ProductDocument[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@map("documents")
+}
+
+model ProductDocument {
+  id         String   @id @default(cuid())
+  productId  String
+  documentId String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  isRequired Boolean  @default(true)
+  notes      String?
+  createdAt  DateTime @default(now())
+
+  @@unique([productId, documentId])
+  @@map("product_documents")
+}
+
+model Laboratory {
+  id              String       @id @default(cuid())
+  name            String
+  address         String
+  city            String
+  state           String
+  pincode         String?
+  phone           String?
+  email           String?
+  website         String?
+  // JSON-encoded array of capability strings e.g. '["Electrical testing","Cable testing"]'
+  capabilities    String       @default("[]")
+  recognitionBody String?
+  recognitionNo   String?
+  officialUrl     String?
+  isVerified      Boolean      @default(false)
+  labTestings     LabTesting[]
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([city])
+  @@index([state])
+  @@map("laboratories")
+}
+
+model LabTesting {
+  id                   String             @id @default(cuid())
+  laboratoryId         String
+  testingRequirementId String
+  laboratory           Laboratory         @relation(fields: [laboratoryId], references: [id], onDelete: Cascade)
+  testingRequirement   TestingRequirement @relation(fields: [testingRequirementId], references: [id], onDelete: Cascade)
+  createdAt            DateTime           @default(now())
+
+  @@unique([laboratoryId, testingRequirementId])
+  @@map("lab_testings")
+}
+
+model DataSource {
+  id             String               @id @default(cuid())
+  name           String
+  url            String?
+  description    String?
+  isOfficial     Boolean              @default(false)
+  lastVerifiedAt DateTime?
+  products       Product[]
+  standards      Standard[]
+  verifications  VerificationRecord[]
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  @@map("data_sources")
+}
+
+model VerificationRecord {
+  id           String      @id @default(cuid())
+  entityType   String
+  entityId     String
+  // VerificationStatus: VERIFIED | UNVERIFIED | DEMO
+  status       String
+  verifiedBy   String?
+  verifiedAt   DateTime    @default(now())
+  notes        String?
+  dataSourceId String?
+  dataSource   DataSource? @relation(fields: [dataSourceId], references: [id])
+  createdAt    DateTime    @default(now())
+
+  @@index([entityType, entityId])
+  @@map("verification_records")
+}

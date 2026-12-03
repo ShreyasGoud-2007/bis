@@ -1,0 +1,62 @@
+# Dependencies
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# Build output
+dist/
+frontend/dist/
+build/
+
+# Environment files and secrets
+.env
+.env.*
+backend/.env
+backend/.env.*
+frontend/.env
+frontend/.env.*
+
+# Local environment and machine files
+*.local
+*.log
+.DS_Store
+Thumbs.db
+
+# Runtime and cache files
+.cache/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# SQLite temporary files
+*.db-journal
+*.db-shm
+*.db-wal
+
+# QA scripts and reports inside the project
+api_test.txt
+backend_log*.txt
+db-setup*.bat
+db_setup*.txt
+dev.bat
+health_check.txt
+install.bat
+install_log.txt
+product_detail.txt
+qa_*
+reseed.bat
+reseed.txt
+search_test.txt
+setup-db.bat
+tsc_*.txt
+vite_build.txt
+QA_FINAL_REPORT.md
+
+# Presentation inspection and temporary assets
+presentation_inspection/
+presentation_assets/
+
+# Safe environment templates
+!.env.example
+!backend/.env.example
+!frontend/.env.example
