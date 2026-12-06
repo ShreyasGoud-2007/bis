@@ -4,26 +4,48 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
+    --background: 210 40% 98%;
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    --primary: 221 83% 27%;
+    --primary: 228 100% 37.5%;
     --primary-foreground: 0 0% 100%;
     --secondary: 210 40% 96%;
     --secondary-foreground: 222 47% 11%;
     --muted: 210 40% 96%;
     --muted-foreground: 215 16% 47%;
-    --accent: 210 40% 94%;
+    --accent: 38 92% 50%;
     --accent-foreground: 222 47% 11%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
     --border: 214 32% 91%;
     --input: 214 32% 91%;
-    --ring: 221 83% 27%;
-    --radius: 0.5rem;
+    --ring: 228 100% 37.5%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 222 47% 11%;
+    --foreground: 210 40% 98%;
+    --card: 217 33% 17%;
+    --card-foreground: 210 40% 98%;
+    --popover: 217 33% 17%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 213 94% 68%;
+    --primary-foreground: 222 47% 11%;
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 38 92% 50%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 63% 45%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217 25% 27%;
+    --input: 217 25% 27%;
+    --ring: 213 94% 68%;
   }
 }
 
@@ -34,7 +56,10 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
   }
-  h1, h2, h3, h4, h5, h6 {
+  h1, h2, h3 {
+    @apply font-display font-semibold tracking-tight;
+  }
+  h4, h5, h6 {
     @apply font-semibold tracking-tight;
   }
 }
@@ -42,6 +67,36 @@
 @layer utilities {
   .animate-fade-in {
     animation: fade-in 0.3s ease-out;
+  }
+
+  .dark .bg-white {
+    background-color: hsl(var(--card));
+  }
+  .dark .text-gray-900,
+  .dark .text-navy-900,
+  .dark .text-navy-800,
+  .dark .text-navy-700,
+  .dark .text-navy-600 {
+    color: hsl(var(--foreground));
+  }
+  .dark .text-gray-600,
+  .dark .text-gray-500 {
+    color: hsl(var(--muted-foreground));
+  }
+  .dark .border-gray-200,
+  .dark .border-navy-200 {
+    border-color: hsl(var(--border));
+  }
+  .dark .bg-navy-50,
+  .dark .bg-navy-100 {
+    background-color: hsl(var(--secondary));
+  }
+  .dark .hover\:bg-gray-50:hover {
+    background-color: hsl(var(--secondary));
+  }
+  .dark .bg-white.text-navy-900 {
+    background-color: #fff;
+    color: #001463;
   }
 }
 

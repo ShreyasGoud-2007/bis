@@ -1,91 +1,100 @@
 import { Link } from 'react-router-dom';
-import { Shield, ExternalLink } from 'lucide-react';
+import { ExternalLink, Shield } from 'lucide-react';
+
+const moduleLinks = [
+  { label: 'Product Search', to: '/products' },
+  { label: 'BIS Standards', to: '/standards' },
+  { label: 'Testing Requirements', to: '/testing' },
+  { label: 'Certification Guidance', to: '/certification' },
+];
+
+const resourceLinks = [
+  { label: 'Document Checklist', to: '/documents' },
+  { label: 'Laboratory Finder', to: '/laboratories' },
+  { label: 'About BISConnect', to: '/about' },
+];
+
+const officialLinks = [
+  { label: 'BIS Official Website', href: 'https://www.bis.gov.in/' },
+  { label: 'BIS Services Portal', href: 'https://www.services.bis.gov.in/' },
+  { label: 'BIS Care Portal', href: 'https://www.biscare.in/' },
+];
+
+const linkClass = 'text-sm text-slate-300 transition-colors hover:text-white';
 
 export function Footer() {
   return (
-    <footer className="border-t bg-navy-950 text-blue-100">
+    <footer className="border-t border-navy-800 bg-navy-950 text-slate-200">
       <div className="container py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          {/* Brand */}
-          <div className="md:col-span-1">
-            <div className="flex items-center gap-2 mb-3">
-              <div className="rounded-lg bg-white/10 p-1.5">
-                <Shield className="h-4 w-4 text-white" />
-              </div>
-              <span className="font-bold text-white">BISConnect</span>
-            </div>
-            <p className="text-sm text-blue-300 leading-relaxed">
-              Compliance Hub for BIS Standards identification and guidance for Indian industries, MSMEs, and manufacturers.
+        <div className="grid grid-cols-1 gap-9 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+          <div>
+            <Link to="/" className="mb-4 inline-flex items-center gap-2.5" aria-label="BISConnect home">
+              <span className="rounded-xl bg-white/10 p-2 text-white">
+                <Shield className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="font-display text-lg font-bold tracking-tight text-white">BISConnect</span>
+            </Link>
+            <p className="max-w-xs text-sm leading-relaxed text-slate-300">
+              A clearer path to BIS standards, certification guidance, testing, and resources for Indian businesses.
             </p>
           </div>
 
-          {/* Quick links */}
-          <div>
-            <h4 className="font-semibold text-white mb-3 text-sm">Navigate</h4>
-            <ul className="space-y-2 text-sm">
-              {[
-                { label: 'Product Search', to: '/products' },
-                { label: 'BIS Standards', to: '/standards' },
-                { label: 'Testing Requirements', to: '/testing' },
-                { label: 'Certification Guidance', to: '/certification' },
-              ].map(l => (
-                <li key={l.to}>
-                  <Link to={l.to} className="text-blue-300 hover:text-white transition-colors">
-                    {l.label}
-                  </Link>
+          <nav aria-label="Footer modules">
+            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white">Modules</h2>
+            <ul className="space-y-3">
+              {moduleLinks.map(link => (
+                <li key={link.to}>
+                  <Link to={link.to} className={linkClass}>{link.label}</Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
-          <div>
-            <h4 className="font-semibold text-white mb-3 text-sm">Resources</h4>
-            <ul className="space-y-2 text-sm">
-              {[
-                { label: 'Document Checklist', to: '/documents' },
-                { label: 'Laboratory Finder', to: '/laboratories' },
-                { label: 'About BISConnect', to: '/about' },
-              ].map(l => (
-                <li key={l.to}>
-                  <Link to={l.to} className="text-blue-300 hover:text-white transition-colors">
-                    {l.label}
-                  </Link>
+          <nav aria-label="Footer resources">
+            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white">Resources</h2>
+            <ul className="space-y-3">
+              {resourceLinks.map(link => (
+                <li key={link.to}>
+                  <Link to={link.to} className={linkClass}>{link.label}</Link>
                 </li>
               ))}
-            </ul>
-          </div>
-
-          {/* Official links */}
-          <div>
-            <h4 className="font-semibold text-white mb-3 text-sm">Official BIS Resources</h4>
-            <ul className="space-y-2 text-sm">
-              {[
-                { label: 'BIS Official Website', href: 'https://www.bis.gov.in/' },
-                { label: 'BIS Services Portal', href: 'https://www.services.bis.gov.in/' },
-                { label: 'BIS Care Portal', href: 'https://www.biscare.in/' },
-              ].map(l => (
-                <li key={l.href}>
+              {officialLinks.map(link => (
+                <li key={link.href}>
                   <a
-                    href={l.href}
+                    href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-blue-300 hover:text-white transition-colors"
+                    className={`${linkClass} inline-flex items-center gap-1`}
                   >
-                    {l.label} <ExternalLink className="h-3 w-3" />
+                    {link.label} <ExternalLink className="h-3 w-3" aria-hidden="true" />
                   </a>
                 </li>
               ))}
             </ul>
+          </nav>
+
+          <div>
+            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white">Disclaimer</h2>
+            <p className="text-sm leading-relaxed text-slate-300">
+              BISConnect provides compliance guidance only. It does not certify products or replace official BIS
+              information. Data may be illustrative or unverified; confirm requirements with BIS before relying on them.
+            </p>
+            <a
+              href="https://www.bis.gov.in/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-saffron-300 transition-colors hover:text-saffron-200"
+            >
+              Verify at bis.gov.in <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
           </div>
         </div>
 
-        <div className="border-t border-white/10 mt-8 pt-6 flex flex-col md:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-blue-400">
-            © {new Date().getFullYear()} BISConnect – Compliance Hub. All demonstration data only.
+        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/15 pt-5 text-center sm:flex-row sm:text-left">
+          <p className="text-xs text-slate-400">
+            © {new Date().getFullYear()} BISConnect – Compliance Hub.
           </p>
-          <p className="text-xs text-blue-400 text-center md:text-right max-w-md">
-            This system provides compliance guidance only. It does not certify any product as BIS-compliant. Always verify with official BIS sources.
-          </p>
+          <p className="text-xs text-slate-400">Always verify compliance requirements with official BIS sources.</p>
         </div>
       </div>
     </footer>

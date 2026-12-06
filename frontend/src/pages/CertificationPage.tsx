@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Award, ExternalLink, AlertTriangle, ChevronRight } from 'lucide-react';
+import { Award, ExternalLink, ChevronRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { LoadingSpinner } from '@/components/shared/LoadingSpinner';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { PageSkeleton } from '@/components/shared/PageSkeleton';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ErrorState } from '@/components/shared/ErrorState';
+import { getApiErrorMessage } from '@/services/api';
 import { VerificationBadge } from '@/components/shared/VerificationBadge';
 import { DemoDisclaimer } from '@/components/shared/DemoDisclaimer';
 import { useCertifications } from '@/hooks/useCertification';
@@ -44,16 +46,16 @@ export default function CertificationPage() {
   const items = data?.data ?? [];
 
   return (
-    <div className="container max-w-5xl mx-auto px-4 py-8">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-navy-900 mb-1">Certification Guidance</h1>
-        <p className="text-muted-foreground">Understand BIS certification schemes, applicability, and the application process.</p>
-      </div>
+    <div className="container mx-auto max-w-5xl px-4 py-8 animate-fade-in">
+      <PageHeader
+        title="Certification Guidance"
+        description="Understand BIS certification schemes, applicability, and the application process."
+      />
 
       <div className="mb-6"><DemoDisclaimer /></div>
 
-      <div className="rounded-lg border border-amber-100 bg-amber-50 p-4 mb-6 text-sm text-amber-800">
-        <strong>Important:</strong> Mandatory/voluntary applicability shown is illustrative. Official mandatoriness is determined by government notifications and BIS orders. Verify at <a href="https://www.bis.gov.in/" target="_blank" rel="noopener noreferrer" className="underline">bis.gov.in</a> before making compliance decisions.
+      <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950 dark:border-amber-900/70 dark:bg-amber-950/40 dark:text-amber-100">
+        <strong>Important:</strong> Mandatory/voluntary applicability shown is illustrative. Official mandatoriness is determined by government notifications and BIS orders. Verify at <a href="https://www.bis.gov.in/" target="_blank" rel="noopener noreferrer" className="rounded underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">bis.gov.in</a> before making compliance decisions.
       </div>
 
       {/* Scheme info cards */}
@@ -66,10 +68,10 @@ export default function CertificationPage() {
         ].map(s => (
           <Card key={s.name} className="border-l-4 border-l-navy-700">
             <CardContent className="p-4">
-              <h3 className="font-semibold text-navy-800 mb-1">{s.name}</h3>
-              <p className="text-xs text-muted-foreground mb-2">{s.desc}</p>
-              <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
-                Learn more at BIS <ExternalLink className="h-3 w-3" />
+              <h2 className="mb-1 font-display font-semibold text-navy-900 dark:text-white">{s.name}</h2>
+              <p className="mb-2 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
+              <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded text-xs text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+                Learn more at BIS <ExternalLink className="h-3 w-3" aria-hidden="true" />
               </a>
             </CardContent>
           </Card>
@@ -77,40 +79,43 @@ export default function CertificationPage() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap gap-2 mb-5">
-        {schemes.map(s => (
-          <button key={s.key} onClick={() => setSchemeFilter(s.key)}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${schemeFilter === s.key ? 'bg-navy-800 text-white border-navy-800' : 'bg-white text-gray-600 border-gray-200 hover:border-navy-400'}`}>
-            {s.label}
-          </button>
-        ))}
-        <div className="w-px bg-border self-stretch mx-1" />
-        {[{ key: '', label: 'All' }, { key: 'MANDATORY', label: 'Mandatory' }, { key: 'VOLUNTARY', label: 'Voluntary' }].map(a => (
-          <button key={a.key} onClick={() => setApplicabilityFilter(a.key)}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${applicabilityFilter === a.key ? 'bg-navy-800 text-white border-navy-800' : 'bg-white text-gray-600 border-gray-200 hover:border-navy-400'}`}>
-            {a.label}
-          </button>
-        ))}
+      <div className="mb-5 space-y-3">
+        <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by certification scheme">
+          {schemes.map(s => (
+            <button key={s.key} type="button" onClick={() => setSchemeFilter(s.key)} aria-pressed={schemeFilter === s.key}
+              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${schemeFilter === s.key ? 'border-navy-800 bg-navy-800 text-white' : 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground'}`}>
+              {s.label}
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by applicability">
+          {[{ key: '', label: 'All applicability' }, { key: 'MANDATORY', label: 'Mandatory' }, { key: 'VOLUNTARY', label: 'Voluntary' }].map(a => (
+            <button key={a.key} type="button" onClick={() => setApplicabilityFilter(a.key)} aria-pressed={applicabilityFilter === a.key}
+              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${applicabilityFilter === a.key ? 'border-navy-800 bg-navy-800 text-white' : 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground'}`}>
+              {a.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {isLoading && <LoadingSpinner text="Loading certifications…" />}
-      {error && <ErrorState onRetry={() => refetch()} />}
+      {isLoading && <PageSkeleton count={4} />}
+      {error && <ErrorState message={getApiErrorMessage(error)} onRetry={() => refetch()} />}
       {!isLoading && !error && items.length === 0 && <EmptyState title="No certifications found" />}
 
-      {!isLoading && items.length > 0 && (
+      {!isLoading && !error && items.length > 0 && (
         <div className="grid gap-4">
           {items.map(cert => (
             <Card key={cert.id} className="hover:shadow-sm transition-shadow">
               <CardContent className="p-5">
                 <div className="flex flex-wrap items-center gap-2 mb-3">
-                  <Award className="h-5 w-5 text-navy-700" />
-                  <span className="font-semibold">{schemeLabel(cert.scheme)}</span>
+                  <Award className="h-5 w-5 text-primary" aria-hidden="true" />
+                  <span className="font-display font-semibold">{schemeLabel(cert.scheme)}</span>
                   <ApplicabilityBadge value={cert.applicability} />
                   <VerificationBadge status={cert.verificationStatus} />
                 </div>
                 {cert.product && (
-                  <Link to={`/products/${cert.product.id}`} className="inline-flex items-center gap-1 text-sm font-medium text-navy-800 hover:text-primary mb-3">
-                    {cert.product.name} <ChevronRight className="h-4 w-4" />
+                  <Link to={`/products/${cert.product.id}`} className="mb-3 inline-flex items-center gap-1 rounded text-sm font-medium text-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+                    {cert.product.name} <ChevronRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 )}
                 {cert.applicationProcess && (
@@ -121,11 +126,11 @@ export default function CertificationPage() {
                 )}
                 <div className="flex flex-wrap gap-3 mt-2">
                   {cert.officialUrl && (
-                    <a href={cert.officialUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
-                      Apply at BIS Portal <ExternalLink className="h-3 w-3" />
+                    <a href={cert.officialUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded text-xs text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+                      Apply at BIS Portal <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     </a>
                   )}
-                  {cert.notes && <p className="text-xs text-orange-600 italic">{cert.notes}</p>}
+                  {cert.notes && <p className="text-xs italic text-orange-700 dark:text-orange-300">{cert.notes}</p>}
                 </div>
               </CardContent>
             </Card>

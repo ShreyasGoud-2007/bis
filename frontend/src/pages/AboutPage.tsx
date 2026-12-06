@@ -1,6 +1,7 @@
 import { Shield, Target, Users, Zap, ExternalLink, CheckCircle2, BookOpen, FlaskConical, Building2, FileCheck } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { DemoDisclaimer } from '@/components/shared/DemoDisclaimer';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const features = [
   { icon: BookOpen, title: 'Standards Database', description: 'Browse IS numbers, their scope, applicable products, and official references.' },
@@ -23,19 +24,12 @@ const targetUsers = [
 export default function AboutPage() {
   return (
     <div className="animate-fade-in">
-      {/* Hero */}
-      <section className="bg-gradient-to-br from-navy-900 to-navy-700 text-white py-16 px-4">
-        <div className="container max-w-3xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium text-blue-200 mb-5">
-            <Shield className="h-4 w-4" /> About BISConnect
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold mb-4">Simplifying BIS Compliance for Indian Industry</h1>
-          <p className="text-blue-100 text-lg leading-relaxed">
-            BISConnect is a centralized compliance assistance system that helps manufacturers, MSMEs, importers,
-            and startups navigate the Indian Standards ecosystem.
-          </p>
-        </div>
-      </section>
+      <PageHeader
+        variant="hero"
+        eyebrow="About BISConnect"
+        title="Simplifying BIS Compliance for Indian Industry"
+        description="BISConnect is a centralized compliance assistance system that helps manufacturers, MSMEs, importers, and startups navigate the Indian Standards ecosystem."
+      />
 
       <div className="container max-w-5xl mx-auto px-4 py-10">
         <div className="mb-8"><DemoDisclaimer /></div>
@@ -45,7 +39,7 @@ export default function AboutPage() {
           <h2 className="text-2xl font-bold text-navy-900 mb-4 flex items-center gap-2">
             <Target className="h-6 w-6 text-primary" /> The Problem We Address
           </h2>
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid gap-4 md:grid-cols-2">
             <Card>
               <CardContent className="p-5">
                 <h3 className="font-semibold mb-2 text-navy-800">Fragmented Information</h3>
@@ -78,14 +72,14 @@ export default function AboutPage() {
           <h2 className="text-2xl font-bold text-navy-900 mb-4 flex items-center gap-2">
             <Zap className="h-6 w-6 text-primary" /> Key Features
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {features.map(f => (
-              <Card key={f.title}>
+              <Card key={f.title} className="transition-transform hover:-translate-y-1 motion-reduce:transform-none">
                 <CardContent className="p-5">
-                  <div className="rounded-lg bg-navy-50 p-2 w-fit mb-3">
-                    <f.icon className="h-5 w-5 text-navy-700" />
+                  <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-navy-700 to-indigo-600 text-white shadow-sm">
+                    <f.icon className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <h3 className="font-semibold mb-1 text-navy-800">{f.title}</h3>
+                  <h3 className="mb-1 font-display font-semibold text-navy-900 dark:text-white">{f.title}</h3>
                   <p className="text-sm text-muted-foreground">{f.description}</p>
                 </CardContent>
               </Card>
@@ -101,7 +95,7 @@ export default function AboutPage() {
           <div className="grid md:grid-cols-2 gap-3">
             {targetUsers.map(u => (
               <div key={u} className="flex items-start gap-2">
-                <CheckCircle2 className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-600 dark:text-green-400" aria-hidden="true" />
                 <span className="text-sm">{u}</span>
               </div>
             ))}
@@ -109,8 +103,8 @@ export default function AboutPage() {
         </section>
 
         {/* Official resources */}
-        <section className="bg-navy-50 rounded-xl p-6">
-          <h2 className="text-xl font-bold text-navy-900 mb-4">Official BIS Resources</h2>
+        <section className="rounded-2xl border border-border bg-secondary/60 p-5 sm:p-6">
+          <h2 className="mb-4 font-display text-xl font-bold text-navy-900 dark:text-white">Official BIS Resources</h2>
           <p className="text-sm text-muted-foreground mb-4">
             BISConnect is a compliance assistance reference system. For official information, always refer to these sources:
           </p>
@@ -121,9 +115,9 @@ export default function AboutPage() {
               { name: 'BIS Care', desc: 'Consumer portal for checking BIS marks', url: 'https://www.biscare.in/' },
             ].map(r => (
               <a key={r.url} href={r.url} target="_blank" rel="noopener noreferrer"
-                className="rounded-lg border border-navy-200 bg-white p-4 hover:border-navy-400 hover:shadow-sm transition-all group">
-                <h3 className="font-medium text-navy-800 group-hover:text-primary text-sm mb-1 flex items-center gap-1">
-                  {r.name} <ExternalLink className="h-3 w-3" />
+                className="group rounded-xl border border-border bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transform-none">
+                <h3 className="mb-1 flex items-center gap-1 text-sm font-medium text-foreground group-hover:text-primary">
+                  {r.name} <ExternalLink className="h-3 w-3" aria-hidden="true" />
                 </h3>
                 <p className="text-xs text-muted-foreground">{r.desc}</p>
               </a>

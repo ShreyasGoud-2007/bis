@@ -29,11 +29,11 @@ export async function searchProducts(req: Request, res: Response, next: NextFunc
   try {
     const q = String(req.query.q ?? '').trim();
     if (!q) {
-      res.json({ success: true, data: [], meta: { query: q } });
+      res.json({ success: true, data: [], meta: { query: q, total: 0, source: 'database' } });
       return;
     }
-    const products = await productService.searchProducts(q);
-    res.json({ success: true, data: products, meta: { query: q, total: products.length } });
+    const { products, source } = await productService.searchProducts(q);
+    res.json({ success: true, data: products, meta: { query: q, total: products.length, source } });
   } catch (err) {
     next(err);
   }

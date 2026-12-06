@@ -2,9 +2,12 @@ import { useState, useEffect } from 'react';
 import { FileCheck, RotateCcw, CheckSquare, Square } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { LoadingSpinner } from '@/components/shared/LoadingSpinner';
+import { Card, CardContent } from '@/components/ui/card';
+import { PageHeader } from '@/components/shared/PageHeader';
+import { PageSkeleton } from '@/components/shared/PageSkeleton';
+import { EmptyState } from '@/components/shared/EmptyState';
 import { ErrorState } from '@/components/shared/ErrorState';
+import { getApiErrorMessage } from '@/services/api';
 import { DemoDisclaimer } from '@/components/shared/DemoDisclaimer';
 import { useDocuments } from '@/hooks/useDocuments';
 
@@ -54,39 +57,49 @@ export default function DocumentsPage() {
   }, {});
 
   return (
-    <div className="container max-w-4xl mx-auto px-4 py-8">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-navy-900 mb-1">Document Checklist</h1>
-        <p className="text-muted-foreground">Track required documents for BIS certification applications.</p>
-      </div>
+    <div className="container mx-auto max-w-4xl px-4 py-8 animate-fade-in">
+      <PageHeader
+        title="Document Checklist"
+        description="Track required documents for BIS certification applications."
+      />
 
       <div className="mb-6"><DemoDisclaimer /></div>
 
-      <div className="rounded-lg border border-blue-100 bg-blue-50 p-4 mb-6 text-sm text-blue-800">
-        <strong>Note:</strong> Actual document requirements depend on the specific certification scheme (ISI Mark, CRS, FMCS, etc.) and product category. This checklist is a general guide only. Refer to <a href="https://www.services.bis.gov.in/" target="_blank" rel="noopener noreferrer" className="underline">services.bis.gov.in</a> for scheme-specific requirements.
+      <div className="mb-6 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm leading-relaxed text-sky-900 dark:border-sky-900/70 dark:bg-sky-950/40 dark:text-sky-100">
+        <strong>Note:</strong> Actual document requirements depend on the specific certification scheme (ISI Mark, CRS, FMCS, etc.) and product category. This checklist is a general guide only. Refer to <a href="https://www.services.bis.gov.in/" target="_blank" rel="noopener noreferrer" className="rounded underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">services.bis.gov.in</a> for scheme-specific requirements.
       </div>
 
-      {isLoading && <LoadingSpinner text="Loading document checklist…" />}
-      {error && <ErrorState onRetry={() => refetch()} />}
+      {isLoading && <PageSkeleton count={4} />}
+      {error && <ErrorState message={getApiErrorMessage(error)} onRetry={() => refetch()} />}
+      {!isLoading && !error && documents.length === 0 && (
+        <EmptyState title="No documents available" description="The checklist will appear here when document requirements are available." />
+      )}
 
       {!isLoading && !error && documents.length > 0 && (
         <>
-          {/* Progress bar */}
-          <Card className="mb-6">
+          <Card className="mb-6 border-border/80">
             <CardContent className="p-5">
-              <div className="flex items-center justify-between mb-3">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-semibold text-navy-900">Your Progress</h2>
+                  <h2 id="document-progress-label" className="font-display font-semibold text-navy-900 dark:text-white">Your Progress</h2>
                   <p className="text-sm text-muted-foreground">{totalChecked} of {documents.length} documents checked</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-2xl font-bold text-primary">{progress}%</span>
+                  <span className="text-xl font-bold text-primary sm:text-2xl">{progress}%</span>
                   <Button variant="outline" size="sm" onClick={resetAll} className="gap-2">
-                    <RotateCcw className="h-4 w-4" /> Reset
+                    <RotateCcw className="h-4 w-4" aria-hidden="true" /> Reset
                   </Button>
                 </div>
               </div>
-              <div className="h-2 rounded-full bg-muted overflow-hidden">
+              <div
+                className="h-2 overflow-hidden rounded-full bg-muted"
+                role="progressbar"
+                aria-labelledby="document-progress-label"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={progress}
+                aria-valuetext={`${totalChecked} of ${documents.length} documents checked`}
+              >
                 <div
                   className="h-full bg-primary transition-all duration-500 rounded-full"
                   style={{ width: `${progress}%` }}
@@ -98,8 +111,8 @@ export default function DocumentsPage() {
           {/* Document groups */}
           {Object.entries(grouped).map(([category, docs]) => (
             <div key={category} className="mb-6">
-              <h2 className="font-semibold text-navy-800 mb-3 flex items-center gap-2">
-                <FileCheck className="h-4 w-4 text-primary" />
+              <h2 className="mb-3 flex items-center gap-2 font-display font-semibold text-navy-900 dark:text-white">
+                <FileCheck className="h-4 w-4 text-primary" aria-hidden="true" />
                 {categoryLabels[category] ?? category}
                 <span className="text-xs font-normal text-muted-foreground">
                   ({docs.filter(d => checked[d.id]).length}/{docs.length})
@@ -110,14 +123,16 @@ export default function DocumentsPage() {
                   <button
                     key={doc.id}
                     onClick={() => toggle(doc.id)}
-                    className={`w-full text-left rounded-lg border p-4 flex items-start gap-3 transition-colors ${checked[doc.id] ? 'bg-green-50 border-green-200' : 'bg-white hover:bg-gray-50 border-gray-200'}`}
+                    type="button"
+                    aria-pressed={Boolean(checked[doc.id])}
+                    className={`flex w-full items-start gap-3 rounded-xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${checked[doc.id] ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/40' : 'border-border bg-card hover:bg-muted/70'}`}
                   >
                     {checked[doc.id]
-                      ? <CheckSquare className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
-                      : <Square className="h-5 w-5 text-gray-400 flex-shrink-0 mt-0.5" />}
+                      ? <CheckSquare className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
+                      : <Square className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />}
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 mb-0.5">
-                        <span className={`font-medium text-sm ${checked[doc.id] ? 'line-through text-green-700' : ''}`}>
+                        <span className={`text-sm font-medium ${checked[doc.id] ? 'text-emerald-800 line-through dark:text-emerald-200' : 'text-foreground'}`}>
                           {doc.name}
                         </span>
                         <Badge variant={doc.isRequired ? 'default' : 'secondary'} className="text-xs">

@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import { env } from '../config/env';
 
 export class AppError extends Error {
   public statusCode: number;
@@ -19,6 +20,9 @@ export function errorHandler(
   _next: NextFunction,
 ): void {
   if (err instanceof AppError) {
+    if (env.NODE_ENV === 'development') {
+      console.error('AppError:', err.stack ?? err.message);
+    }
     res.status(err.statusCode).json({
       success: false,
       error: err.message,
@@ -26,9 +30,16 @@ export function errorHandler(
     return;
   }
 
-  console.error('Unhandled error:', err);
+  if (env.NODE_ENV === 'development') {
+    console.error('Unhandled error:', err.stack ?? err);
+  } else {
+    console.error('Unhandled error:', err);
+  }
   res.status(500).json({
     success: false,
-    error: 'Internal server error',
+    error:
+      env.NODE_ENV === 'development'
+        ? err.message
+        : 'Internal server error',
   });
 }

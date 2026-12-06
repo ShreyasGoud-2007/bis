@@ -4,7 +4,7 @@
 - Provider: SQLite
 - ORM: Prisma
 - File: `backend/prisma/bisconnect.db`
-- Configuration: `DATABASE_URL="file:./prisma/bisconnect.db"`
+- Configuration: `DATABASE_URL="file:./bisconnect.db"`
 
 ## Core Models
 - Category

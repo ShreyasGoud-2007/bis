@@ -1,7 +1,7 @@
 # BISConnect API Documentation
 
 Base URL in development:
-- Backend: `http://localhost:5000/api`
+- Backend: `http://localhost:5001/api`
 - Frontend proxy: `/api`
 
 ## Endpoints
@@ -28,16 +28,43 @@ Base URL in development:
 
 ## Response Shape
 
+Product search responses use the standard wrapper below. `meta.source` is `"gemini"` when Gemini answered and `"database"` when the database answered.
+
 ```json
 {
   "success": true,
-  "data": [],
+  "data": [
+    {
+      "id": "ai-ceiling-fan",
+      "name": "Ceiling Fan",
+      "description": "AI-generated product description",
+      "verificationStatus": "UNVERIFIED",
+      "aiConfidence": "medium"
+    }
+  ],
   "meta": {
-    "total": 0,
-    "page": 1,
-    "limit": 20
+    "query": "ceiling fan",
+    "total": 1,
+    "source": "gemini"
   }
 }
 ```
 
 Verified live record counts were: 7 products, 10 standards, 5 certifications, 7 testing requirements, 10 documents, 6 laboratories, and 8 categories.
+
+## Gemini product search
+
+Configure these optional variables in `backend/.env`:
+
+```text
+GEMINI_API_KEY=your-google-ai-studio-api-key
+GEMINI_MODEL=gemini-3.8-flash
+```
+
+The key is server-side only and must never be exposed through frontend environment variables or browser requests. With a configured key, `GET /api/products/search?q=...` calls Gemini first. If the key is empty or the Gemini request fails, the endpoint searches SQLite instead. Gemini answers, including a no-product answer, use `meta.source: "gemini"`; fallback results use `"database"`. Search is rate-limited to 20 requests per minute per IP.
+
+Successful Gemini output is mapped to the frontend Product shape and marked `UNVERIFIED`. The response also includes `aiConfidence` (`high`, `medium`, or `low`). Results are cached in memory by normalized query for 24 hours. Generated product details can be loaded by their generated ID while their cache entry is active; a process restart clears this cache.
+
+Gemini does not provide laboratory names. For each generated testing requirement, the backend finds up to three labs by matching test/product keywords against capability data in the SQLite `Laboratory` table. Those lab records are mock/demo data, not official endorsements.
+
+AI-generated product identification, descriptions, standards, certification applicability, testing requirements, and documents may be inaccurate or incomplete. Confidence is not verification. Confirm all compliance obligations with official BIS sources before acting on the information.

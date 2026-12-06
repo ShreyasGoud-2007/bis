@@ -7,6 +7,7 @@ export interface ApiResponse<T> {
     page?: number;
     limit?: number;
     query?: string;
+    source?: 'gemini' | 'database';
   };
   error?: string;
 }
@@ -55,6 +56,7 @@ export interface Product {
   category: Category;
   hsCode?: string;
   verificationStatus: VerificationStatus;
+  aiConfidence?: 'high' | 'medium' | 'low';
   standards?: ProductStandardLink[];
   certifications?: Certification[];
   testingRequirements?: TestingRequirement[];
